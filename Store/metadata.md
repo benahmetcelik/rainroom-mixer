@@ -17,4 +17,4 @@
 | Privacy policy URL | https://benahmetcelik.github.io/webkedi-privacy/ |
 | Screenshots | Store/screenshots/{en,tr}/ (portrait), delivered by the asset-artist stage |
 | AdMob ids | empty in GameBuild.json (Google test ids in the build), wired by release-manager; tools/build_release.sh injects them |
-| Locales | en, tr (Fabrika adds the high-eCPM store locales from en) |
+| Locales | en, tr, ar (Store/listing_ar.md; app UI en+tr; Fabrika adds the high-eCPM store locales from en) |
