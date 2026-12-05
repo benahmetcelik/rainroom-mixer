@@ -1,0 +1,88 @@
+{
+ "layers": [
+  {
+   "id": 1,
+   "key": "rain_light",
+   "file": "assets/audio/rain_light.wav",
+   "proOnly": false,
+   "gainDefault": 60
+  },
+  {
+   "id": 2,
+   "key": "rain_heavy",
+   "file": "assets/audio/rain_heavy.wav",
+   "proOnly": false,
+   "gainDefault": 60
+  },
+  {
+   "id": 3,
+   "key": "rain_tin_roof",
+   "file": "assets/audio/rain_tin_roof.wav",
+   "proOnly": false,
+   "gainDefault": 60
+  },
+  {
+   "id": 4,
+   "key": "rain_window",
+   "file": "assets/audio/rain_window.wav",
+   "proOnly": false,
+   "gainDefault": 60
+  },
+  {
+   "id": 5,
+   "key": "wind_soft",
+   "file": "assets/audio/wind_soft.wav",
+   "proOnly": false,
+   "gainDefault": 60
+  },
+  {
+   "id": 6,
+   "key": "fan_box",
+   "file": "assets/audio/fan_box.wav",
+   "proOnly": false,
+   "gainDefault": 60
+  },
+  {
+   "id": 7,
+   "key": "stream_creek",
+   "file": "assets/audio/stream_creek.wav",
+   "proOnly": false,
+   "gainDefault": 60
+  },
+  {
+   "id": 8,
+   "key": "crickets_night",
+   "file": "assets/audio/crickets_night.wav",
+   "proOnly": false,
+   "gainDefault": 60
+  },
+  {
+   "id": 9,
+   "key": "thunder_distant",
+   "file": "assets/audio/thunder_distant.wav",
+   "proOnly": true,
+   "gainDefault": 60
+  },
+  {
+   "id": 10,
+   "key": "fire_hearth",
+   "file": "assets/audio/fire_hearth.wav",
+   "proOnly": true,
+   "gainDefault": 60
+  },
+  {
+   "id": 11,
+   "key": "train_cabin",
+   "file": "assets/audio/train_cabin.wav",
+   "proOnly": true,
+   "gainDefault": 60
+  },
+  {
+   "id": 12,
+   "key": "waves_shore",
+   "file": "assets/audio/waves_shore.wav",
+   "proOnly": true,
+   "gainDefault": 60
+  }
+ ]
+}

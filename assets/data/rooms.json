@@ -1,0 +1,216 @@
+{
+ "rooms": [
+  {
+   "id": 1,
+   "key": "tin_roof",
+   "pro": false,
+   "layers": [
+    {
+     "layer": "rain_tin_roof",
+     "gain": 70
+    },
+    {
+     "layer": "wind_soft",
+     "gain": 20
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "key": "cabin_window",
+   "pro": false,
+   "layers": [
+    {
+     "layer": "rain_window",
+     "gain": 65
+    },
+    {
+     "layer": "wind_soft",
+     "gain": 25
+    },
+    {
+     "layer": "crickets_night",
+     "gain": 15
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "key": "soft_rain",
+   "pro": false,
+   "layers": [
+    {
+     "layer": "rain_light",
+     "gain": 70
+    },
+    {
+     "layer": "wind_soft",
+     "gain": 15
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "key": "fan_drizzle",
+   "pro": false,
+   "layers": [
+    {
+     "layer": "fan_box",
+     "gain": 55
+    },
+    {
+     "layer": "rain_light",
+     "gain": 40
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "key": "creek_camp",
+   "pro": false,
+   "layers": [
+    {
+     "layer": "stream_creek",
+     "gain": 70
+    },
+    {
+     "layer": "crickets_night",
+     "gain": 35
+    },
+    {
+     "layer": "wind_soft",
+     "gain": 15
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "key": "night_crickets",
+   "pro": false,
+   "layers": [
+    {
+     "layer": "crickets_night",
+     "gain": 60
+    },
+    {
+     "layer": "wind_soft",
+     "gain": 20
+    },
+    {
+     "layer": "stream_creek",
+     "gain": 20
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "key": "attic_storm",
+   "pro": true,
+   "layers": [
+    {
+     "layer": "rain_heavy",
+     "gain": 70
+    },
+    {
+     "layer": "thunder_distant",
+     "gain": 50
+    },
+    {
+     "layer": "wind_soft",
+     "gain": 35
+    },
+    {
+     "layer": "rain_tin_roof",
+     "gain": 30
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "key": "hearth_rain",
+   "pro": true,
+   "layers": [
+    {
+     "layer": "fire_hearth",
+     "gain": 55
+    },
+    {
+     "layer": "rain_window",
+     "gain": 50
+    },
+    {
+     "layer": "wind_soft",
+     "gain": 15
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "key": "night_train",
+   "pro": true,
+   "layers": [
+    {
+     "layer": "train_cabin",
+     "gain": 65
+    },
+    {
+     "layer": "rain_window",
+     "gain": 25
+    },
+    {
+     "layer": "fan_box",
+     "gain": 15
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "key": "shoreline",
+   "pro": true,
+   "layers": [
+    {
+     "layer": "waves_shore",
+     "gain": 70
+    },
+    {
+     "layer": "wind_soft",
+     "gain": 25
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "key": "deep_focus",
+   "pro": true,
+   "layers": [
+    {
+     "layer": "rain_light",
+     "gain": 35
+    },
+    {
+     "layer": "fan_box",
+     "gain": 45
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "key": "thunder_nap",
+   "pro": true,
+   "layers": [
+    {
+     "layer": "thunder_distant",
+     "gain": 55
+    },
+    {
+     "layer": "rain_heavy",
+     "gain": 55
+    },
+    {
+     "layer": "fan_box",
+     "gain": 20
+    }
+   ]
+  }
+ ]
+}
