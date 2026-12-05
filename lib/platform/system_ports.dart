@@ -60,8 +60,10 @@ class SystemPlaybackSession implements PlaybackSession {
         androidNotificationChannelId: 'com.benahmetcelik.rainroommixer.playback',
         androidNotificationChannelName: 'Playback',
         androidNotificationIcon: 'drawable/ic_stat_rain',
-        androidNotificationOngoing: true,
-        androidStopForegroundOnPause: true,
+        // Stay foreground while paused (call, headphones out): resuming later from the background must not need a
+        // new startForeground, which Android 12+ forbids for background apps.
+        androidNotificationOngoing: false,
+        androidStopForegroundOnPause: false,
       ),
     );
   }
