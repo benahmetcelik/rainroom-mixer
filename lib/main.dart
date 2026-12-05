@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'app_state.dart';
 import 'audio/just_audio_player.dart';
 import 'domain/models.dart';
+import 'platform/system_ports.dart';
 import 'features/rooms_screen.dart';
 import 'strings.dart';
 
@@ -27,7 +28,15 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final core = await AppCore.boot(appCoreConfig);
   final catalog = await Catalog.load();
-  final state = AppState(core, catalog, JustAudioLayerPlayer.new);
+  final focus = SystemAudioFocus();
+  final session = SystemPlaybackSession();
+  try {
+    await focus.init();
+    await session.init();
+  } catch (e) {
+    debugPrint('audio service init failed: $e');
+  }
+  final state = AppState(core, catalog, JustAudioLayerPlayer.new, focus: focus, session: session, reminders: SystemReminders());
   runApp(RainroomApp(state: state));
 }
 

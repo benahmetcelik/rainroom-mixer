@@ -1,5 +1,5 @@
 name: rainroom_mixer
-description: "A new Flutter project."
+description: "Rainroom Mixer: offline rain, wind and fan sleep-sound mixer with fade-out timer and share codes."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -37,7 +37,10 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   just_audio: ^0.10.6
-  just_audio_background: ^0.0.1-beta.17
+  audio_service: ^0.18.19
+  flutter_local_notifications: ^19.5.0
+  flutter_timezone: ^4.1.1
+  timezone: ^0.10.1
   audio_session: ^0.2.4
   share_plus: ^13.3.1
   app_core:

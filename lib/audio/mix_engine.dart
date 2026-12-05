@@ -41,6 +41,9 @@ class MixEngine extends ChangeNotifier {
   double master = 0.8;
   bool drift = true;
   bool playing = false;
+
+  /// Playing session that is temporarily silent (call/alarm, headphones out, notification Pause).
+  bool paused = false;
   String? roomKey;
   DateTime _sessionStart = DateTime.fromMillisecondsSinceEpoch(0);
   Timer? _ticker;
@@ -73,6 +76,7 @@ class MixEngine extends ChangeNotifier {
     mix = m.copy();
     roomKey = room;
     playing = true;
+    paused = false;
     _sessionStart = DateTime.now();
     for (final l in mix.layers) {
       await _addVoice(l);
@@ -134,9 +138,30 @@ class MixEngine extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Silences every voice and freezes the sleep timer; [resume] continues where it stopped.
+  Future<void> pause() async {
+    if (!playing || paused) return;
+    paused = true;
+    timer.pause();
+    for (final p in _players.values) {
+      await p.pause();
+    }
+    notifyListeners();
+  }
+
+  Future<void> resume() async {
+    if (!playing || !paused) return;
+    paused = false;
+    timer.resume();
+    for (final p in _players.values) {
+      await p.play();
+    }
+    notifyListeners();
+  }
+
   /// One 80 ms engine step; public so tests can drive it without real timers.
   void tick() {
-    if (!playing) return;
+    if (!playing || paused) return;
     _tickCount++;
     if (_tickCount % 37 == 0 && drift) {
       for (final id in _drift.keys.toList()) {
@@ -160,6 +185,7 @@ class MixEngine extends ChangeNotifier {
     _ticker?.cancel();
     _ticker = null;
     playing = false;
+    paused = false;
     for (final p in _players.values) {
       await p.pause();
       await p.dispose();

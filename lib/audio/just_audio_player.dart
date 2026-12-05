@@ -3,7 +3,8 @@ import 'package:just_audio/just_audio.dart';
 import 'mix_engine.dart';
 
 class JustAudioLayerPlayer implements LayerPlayer {
-  final AudioPlayer _p = AudioPlayer();
+  // Interruptions are handled once for the whole mix (AppState + AudioFocus), not per voice.
+  final AudioPlayer _p = AudioPlayer(handleInterruptions: false);
 
   @override
   Future<void> load(String asset, Duration startOffset) async {

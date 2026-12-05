@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -18,11 +20,24 @@ class RoomsScreen extends StatefulWidget {
 
 class _RoomsScreenState extends State<RoomsScreen> {
   AppState get s => widget.state;
+  StreamSubscription<void>? _endedSub;
 
   @override
   void initState() {
     super.initState();
-    s.engine.onTimerEnded.listen((_) => _onEnded());
+    _endedSub = s.engine.onTimerEnded.listen((_) => _onEnded());
+  }
+
+  @override
+  void dispose() {
+    _endedSub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _playTonight() async {
+    await s.playTonight();
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => MixerScreen(state: s)));
   }
 
   Future<void> _onEnded() async {
@@ -73,9 +88,10 @@ class _RoomsScreenState extends State<RoomsScreen> {
           ),
           body: ListView.builder(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-            itemCount: rooms.length,
-            itemBuilder: (_, i) {
-              final r = rooms[i];
+            itemCount: rooms.length + 1,
+            itemBuilder: (_, idx) {
+              if (idx == 0) return _TonightCard(state: s, onTap: _playTonight);
+              final r = rooms[idx - 1];
               final locked = r.pro && !s.isPro;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
@@ -134,6 +150,34 @@ class _RoomsScreenState extends State<RoomsScreen> {
   }
 }
 
+/// "Tonight" suggestion: last room (or a free room for the time of day) with the last timer length.
+class _TonightCard extends StatelessWidget {
+  const _TonightCard({required this.state, required this.onTap});
+  final AppState state;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
+    final r = s.tonightRoom();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card(
+        color: const Color(0xFF1B2433),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: ListTile(
+          key: const Key('tonight_card'),
+          minVerticalPadding: 14,
+          leading: const Icon(Icons.bedtime_outlined, size: 32, color: Color(0xFFE7B75F)),
+          title: Text(t(s, 'tonight_title'), style: Theme.of(context).textTheme.titleMedium),
+          subtitle: Text(t(s, 'tonight_sub', {'room': t(s, r.l10nKey), 'm': '${s.lastTimerMinutes}'})),
+          trailing: const Icon(Icons.play_circle_fill, size: 36),
+          onTap: onTap,
+        ),
+      ),
+    );
+  }
+}
+
 class _ProBadge extends StatelessWidget {
   const _ProBadge({super.key, required this.locked, required this.label});
   final bool locked;
@@ -165,7 +209,18 @@ class _MiniPlayer extends StatelessWidget {
           leading: const Icon(Icons.graphic_eq),
           title: Text(s.engine.roomKey != null ? t(s, 'room_${s.engine.roomKey}') : t(s, 'now_playing')),
           subtitle: s.timer.active ? Text(t(s, 'timer_left', {'m': _fmt(s.timer.remaining)})) : null,
-          trailing: IconButton(icon: const Icon(Icons.stop_circle_outlined), tooltip: t(s, 'stop'), onPressed: s.engine.stop),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            IconButton(
+              key: const Key('mini_pause'),
+              icon: Icon(s.engine.paused ? Icons.play_arrow_rounded : Icons.pause_rounded),
+              tooltip: t(s, s.engine.paused ? 'resume' : 'pause'),
+              onPressed: () => s.engine.paused ? s.resume() : s.engine.pause(),
+            ),
+            IconButton(icon: const Icon(Icons.stop_circle_outlined), tooltip: t(s, 'stop'), onPressed: () {
+              s.timer.cancel();
+              s.engine.stop();
+            }),
+          ]),
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MixerScreen(state: s))),
         ),
       ),

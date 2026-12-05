@@ -40,6 +40,12 @@ class PresetsScreen extends StatelessWidget {
                         tooltip: t(s, 'copy_code'),
                         onPressed: () => Clipboard.setData(ClipboardData(text: s.codeFor(m))),
                       ),
+                      IconButton(
+                        key: Key('rename_$i'),
+                        icon: const Icon(Icons.edit_outlined),
+                        tooltip: t(s, 'rename'),
+                        onPressed: () => _rename(context, i),
+                      ),
                       IconButton(icon: const Icon(Icons.delete_outline), tooltip: t(s, 'delete'), onPressed: () => s.deleteMix(i)),
                     ]),
                   );
@@ -47,6 +53,23 @@ class PresetsScreen extends StatelessWidget {
               ),
       ),
     );
+  }
+
+  Future<void> _rename(BuildContext context, int i) async {
+    final s = state;
+    final ctrl = TextEditingController(text: s.mixes[i].name);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(t(s, 'rename')),
+        content: TextField(key: const Key('rename_field'), controller: ctrl, autofocus: true, maxLength: 40),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t(s, 'cancel'))),
+          FilledButton(key: const Key('rename_ok'), onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(t(s, 'rename'))),
+        ],
+      ),
+    );
+    if (name != null) await s.renameMix(i, name);
   }
 
   Future<void> _import(BuildContext context) async {
@@ -69,8 +92,8 @@ class PresetsScreen extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t(s, 'code_invalid'))));
       return;
     }
-    await s.engine.start(m);
-    if (m.timerMinutes != null) s.timer.start(m.timerMinutes!);
+    await s.playMix(m);
+    if (m.timerMinutes != null) await s.startTimer(m.timerMinutes!);
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t(s, 'code_imported'))));
     Navigator.push(context, MaterialPageRoute(builder: (_) => MixerScreen(state: s)));

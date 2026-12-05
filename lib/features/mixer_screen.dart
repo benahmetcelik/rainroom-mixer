@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPicker;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -22,6 +23,13 @@ class MixerScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(e.roomKey != null ? t(s, 'room_${e.roomKey}') : t(s, 'mixer_title')),
             actions: [
+              if (e.playing)
+                IconButton(
+                  key: const Key('btn_pause'),
+                  icon: Icon(e.paused ? Icons.play_arrow_rounded : Icons.pause_rounded),
+                  tooltip: t(s, e.paused ? 'resume' : 'pause'),
+                  onPressed: () => e.paused ? s.resume() : e.pause(),
+                ),
               IconButton(key: const Key('btn_save'), icon: const Icon(Icons.bookmark_add_outlined), tooltip: t(s, 'save_mix'), onPressed: () => _save(context)),
               IconButton(key: const Key('btn_share'), icon: const Icon(Icons.ios_share), tooltip: t(s, 'share_code'), onPressed: () => _share(context)),
             ],
@@ -46,7 +54,9 @@ class MixerScreen extends StatelessWidget {
             FilledButton.icon(
               key: const Key('btn_timer'),
               icon: const Icon(Icons.bedtime_outlined),
-              label: Text(s.timer.active ? t(s, 'timer_left', {'m': formatRemaining(s.timer.remaining)}) : t(s, 'timer_title')),
+              label: Text(s.timer.active
+                  ? (e.paused ? '${t(s, 'paused')} · ' : '') + t(s, 'timer_left', {'m': formatRemaining(s.timer.remaining)})
+                  : t(s, 'timer_title')),
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
               onPressed: () => showModalBottomSheet<void>(context: context, builder: (_) => TimerSheet(state: s)),
             ),
@@ -109,6 +119,7 @@ class MixerScreen extends StatelessWidget {
             if (!s.engine.mix.layers.any((m) => m.layerId == l.id))
               ListTile(
                 key: Key('add_${l.key}'),
+                leading: Icon(layerIcon(l.key)),
                 title: Text(t(s, l.l10nKey)),
                 trailing: l.proOnly && !s.isPro ? const Icon(Icons.lock_outline) : null,
                 onTap: () {
@@ -170,17 +181,7 @@ class _LayerRow extends StatelessWidget {
     );
   }
 
-  IconData _icon(String k) {
-    if (k.startsWith('rain')) return Icons.water_drop_outlined;
-    if (k.startsWith('wind')) return Icons.air;
-    if (k.startsWith('fan')) return Icons.mode_fan_off_outlined;
-    if (k.startsWith('stream')) return Icons.waves;
-    if (k.startsWith('crick')) return Icons.nightlight_outlined;
-    if (k.startsWith('thunder')) return Icons.thunderstorm_outlined;
-    if (k.startsWith('fire')) return Icons.local_fire_department_outlined;
-    if (k.startsWith('train')) return Icons.train_outlined;
-    return Icons.surfing;
-  }
+  IconData _icon(String k) => layerIcon(k);
 }
 
 class TimerSheet extends StatefulWidget {
@@ -208,10 +209,24 @@ class _TimerSheetState extends State<TimerSheet> {
                 label: Text(t(s, 'timer_$m')),
                 selected: s.timer.active && s.timer.totalMinutes == m,
                 onSelected: (_) {
-                  s.timer.start(m);
+                  s.startTimer(m);
                   Navigator.pop(context);
                 },
               ),
+            ChoiceChip(
+              key: const Key('timer_custom'),
+              label: Text(s.timer.active && ![15, 30, 45, 60, 90].contains(s.timer.totalMinutes)
+                  ? t(s, 'timer_minutes', {'m': '${s.timer.totalMinutes}'})
+                  : t(s, 'timer_custom')),
+              selected: s.timer.active && ![15, 30, 45, 60, 90].contains(s.timer.totalMinutes),
+              onSelected: (_) async {
+                final nav = Navigator.of(context);
+                final m = await showCustomTimer(context, s);
+                if (m == null) return;
+                await s.startTimer(m);
+                nav.pop();
+              },
+            ),
             ChoiceChip(
               key: const Key('timer_stop'),
               label: Text(t(s, 'timer_until_stop')),
@@ -239,3 +254,57 @@ class _TimerSheetState extends State<TimerSheet> {
     );
   }
 }
+
+/// Custom timer wheel: 5 min to 8 h in 5-minute steps.
+final customTimerSteps = [for (var m = 5; m <= 480; m += 5) m];
+
+Future<int?> showCustomTimer(BuildContext context, AppState s) {
+  var idx = customTimerSteps.indexOf(s.lastTimerMinutes);
+  if (idx < 0) idx = customTimerSteps.indexOf(45);
+  return showDialog<int>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(t(s, 'timer_custom_title')),
+      content: SizedBox(
+        height: 200,
+        width: 220,
+        child: CupertinoPicker(
+          key: const Key('timer_wheel'),
+          itemExtent: 44,
+          scrollController: FixedExtentScrollController(initialItem: idx),
+          onSelectedItemChanged: (i) => idx = i,
+          children: [
+            for (final m in customTimerSteps)
+              Center(
+                child: Text(
+                  m >= 60 ? '${m ~/ 60} h ${(m % 60).toString().padLeft(2, '0')} min' : t(s, 'timer_minutes', {'m': '$m'}),
+                  style: const TextStyle(fontSize: 20),
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t(s, 'cancel'))),
+        FilledButton(key: const Key('timer_wheel_ok'), onPressed: () => Navigator.pop(ctx, customTimerSteps[idx]), child: Text(t(s, 'set_timer'))),
+      ],
+    ),
+  );
+}
+
+/// One distinct icon per layer (12).
+IconData layerIcon(String k) => switch (k) {
+      'rain_light' => Icons.water_drop_outlined,
+      'rain_heavy' => Icons.water_drop,
+      'rain_tin_roof' => Icons.roofing,
+      'rain_window' => Icons.window_outlined,
+      'wind_soft' => Icons.air,
+      'fan_box' => Icons.mode_fan_off_outlined,
+      'stream_creek' => Icons.water,
+      'crickets_night' => Icons.nightlight_outlined,
+      'thunder_distant' => Icons.thunderstorm_outlined,
+      'fire_hearth' => Icons.local_fire_department_outlined,
+      'train_cabin' => Icons.train_outlined,
+      'waves_shore' => Icons.waves,
+      _ => Icons.graphic_eq,
+    };

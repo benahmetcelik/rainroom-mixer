@@ -58,8 +58,8 @@ class _TimerEndedScreenState extends State<TimerEndedScreen> with WidgetsBinding
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
                 onPressed: () async {
                   final nav = Navigator.of(context);
-                  await s.engine.start(s.engine.mix);
-                  s.timer.start(widget.minutes);
+                  await s.playMix(s.engine.mix, room: s.engine.roomKey);
+                  await s.startTimer(widget.minutes);
                   nav.pushReplacement(MaterialPageRoute(builder: (_) => MixerScreen(state: s)));
                 },
                 child: Text(t(s, 'timer_ended_replay')),
@@ -70,7 +70,7 @@ class _TimerEndedScreenState extends State<TimerEndedScreen> with WidgetsBinding
                 style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
                 onPressed: () async {
                   final nav = Navigator.of(context);
-                  await s.engine.start(s.engine.mix);
+                  await s.playMix(s.engine.mix, room: s.engine.roomKey);
                   s.timer.start(15);
                   nav.pushReplacement(MaterialPageRoute(builder: (_) => MixerScreen(state: s)));
                 },
