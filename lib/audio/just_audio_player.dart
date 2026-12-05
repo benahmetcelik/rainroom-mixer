@@ -1,5 +1,4 @@
 import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
 
 import 'mix_engine.dart';
 
@@ -9,7 +8,7 @@ class JustAudioLayerPlayer implements LayerPlayer {
   @override
   Future<void> load(String asset, Duration startOffset) async {
     await _p.setAudioSource(
-      AudioSource.asset(asset, tag: const MediaItem(id: 'rainroom', title: 'Rainroom Mixer', artist: 'Rainroom')),
+      AudioSource.asset(asset),
       initialPosition: startOffset,
     );
     await _p.setLoopMode(LoopMode.one);

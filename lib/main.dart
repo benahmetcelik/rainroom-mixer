@@ -1,6 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
-import 'package:just_audio_background/just_audio_background.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_state.dart';
 import 'audio/just_audio_player.dart';
@@ -25,11 +25,6 @@ const appCoreConfig = AppCoreConfig(
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await JustAudioBackground.init(
-    androidNotificationChannelId: 'com.benahmetcelik.rainroommixer.audio',
-    androidNotificationChannelName: 'Rainroom Mixer',
-    androidNotificationOngoing: true,
-  );
   final core = await AppCore.boot(appCoreConfig);
   final catalog = await Catalog.load();
   final state = AppState(core, catalog, JustAudioLayerPlayer.new);
@@ -58,6 +53,7 @@ class RainroomApp extends StatelessWidget {
         theme: buildTheme(),
         locale: state.core.l10n.locale,
         supportedLocales: const [Locale('en'), Locale('tr')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: RoomsScreen(state: state),
       ),
     );

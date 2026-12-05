@@ -88,7 +88,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
                     child: SizedBox(
                       height: 112,
                       child: Stack(fit: StackFit.expand, children: [
-                        CustomPaint(painter: RoomArt(r.id)),
+                        CustomPaint(painter: RoomArt(r.id, r.key)),
                         Padding(
                           padding: const EdgeInsets.all(16),
                           child: Row(children: [

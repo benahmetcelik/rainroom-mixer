@@ -6,3 +6,8 @@
 | Room card art | Drawn at runtime by `lib/features/room_art.dart` (CustomPainter) | Own work |
 | Icons | Flutter Material icons | Apache-2.0 |
 | Fonts | Flutter default (Roboto) | Apache-2.0 |
+| Assets/Art/Icon.png, Store/graphics/*, mipmap/AppIcon launcher icons | Drawn by `tools/art/make_icon.py` (PIL) and composed with PIL; own work | Own work, no third-party art |
+| Room card vignettes (12, one distinct drawing per room) | `lib/features/room_art.dart` (CustomPainter) | Own work |
+| Store screenshots en/tr | Captured from the release build on the QA emulator (no watermark) | Own work |
+
+No external file was downloaded for this stage: audio loops stay the generated originals (`tools/gen_audio.py`).
