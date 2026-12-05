@@ -89,16 +89,35 @@ class _RoomsScreenState extends State<RoomsScreen> {
                       height: 112,
                       child: Stack(fit: StackFit.expand, children: [
                         CustomPaint(painter: RoomArt(r.id, r.key)),
+                        // Bottom scrim keeps the room title readable over any art (long Turkish names too).
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0x00000000), Color(0x00000000), Color(0xB3000000)],
+                              stops: [0, 0.35, 1],
+                            ),
+                          ),
+                        ),
                         Padding(
                           padding: const EdgeInsets.all(16),
                           child: Row(children: [
                             Expanded(
                               child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(t(s, r.l10nKey), style: Theme.of(context).textTheme.titleLarge),
+                                Text(
+                                  t(s, r.l10nKey),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 6)],
+                                  ),
+                                ),
                                 if (s.lastRoom == r.key) Text(t(s, 'last_used'), style: Theme.of(context).textTheme.bodySmall),
                               ]),
                             ),
-                            if (locked) const Icon(Icons.lock_outline) else const Icon(Icons.play_circle_outline, size: 32),
+                            if (r.pro) _ProBadge(key: Key('pro_badge_${r.key}'), locked: locked, label: t(s, 'pro_badge')),
+                            if (!locked) const Icon(Icons.play_circle_outline, size: 32),
                           ]),
                         ),
                       ]),
@@ -113,6 +132,23 @@ class _RoomsScreenState extends State<RoomsScreen> {
       },
     );
   }
+}
+
+class _ProBadge extends StatelessWidget {
+  const _ProBadge({super.key, required this.locked, required this.label});
+  final bool locked;
+  final String label;
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(right: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(color: const Color(0xFFE7B75F), borderRadius: BorderRadius.circular(12)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (locked) const Icon(Icons.lock, size: 14, color: Color(0xFF1B1408)),
+          if (locked) const SizedBox(width: 4),
+          Text(label, style: const TextStyle(color: Color(0xFF1B1408), fontWeight: FontWeight.w700, fontSize: 12)),
+        ]),
+      );
 }
 
 class _MiniPlayer extends StatelessWidget {
@@ -163,7 +199,7 @@ class ProSheet extends StatelessWidget {
               await buyPro(context, s);
               nav.maybePop();
             },
-            child: Text(t(s, 'buy_pro')),
+            child: Text('${t(s, 'buy_pro')} · ${s.core.iap.priceOf(kPro) ?? '…'}'),
           ),
           const SizedBox(height: 8),
           OutlinedButton(

@@ -27,6 +27,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     engine.addListener(notifyListeners);
     timer.addListener(notifyListeners);
     core.iap.addListener(notifyListeners);
+    core.iap.onConsumablePurchased = (id) async {
+      if (id == kTip) {
+        await core.storage.setInt('rr.tips', tipCount + 1);
+        notifyListeners();
+      }
+    };
   }
 
   final AppCore core;
@@ -39,6 +45,9 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   bool dimScreen = false;
 
   void refresh() => notifyListeners();
+
+  /// "Buy me a tea" purchases (cosmetic thanks badge only, no gameplay effect).
+  int get tipCount => core.storage.getInt('rr.tips');
 
   List<Mix> get mixes => List.unmodifiable(_mixes);
   bool get isPro => core.entitlements.owns(kPro) || core.entitlements.rewardedActive;

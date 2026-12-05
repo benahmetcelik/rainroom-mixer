@@ -113,6 +113,14 @@ void main() {
       expect(File(l.file).existsSync(), true, reason: l.file);
       expect(wavSeconds(l.file), greaterThanOrEqualTo(30), reason: l.file);
     }
+    // Every loop is a logged CC0 recording, no placeholder left (QA 2026-12-05 finding 1).
+    final lic = File('assets/licenses/ASSETS.md').readAsStringSync();
+    expect(lic.toLowerCase(), isNot(contains('placeholder')));
+    for (final l in c.layers) {
+      final row = lic.split('\n').firstWhere((r) => r.contains(l.file), orElse: () => '');
+      expect(row, contains('https://freesound.org/s/'), reason: l.file);
+      expect(row, contains('CC0'), reason: l.file);
+    }
     final free = c.layers.where((l) => !l.proOnly).map((l) => l.key).toSet();
     for (final r in c.rooms) {
       expect(r.layers.length, inInclusiveRange(2, 5), reason: r.key);
