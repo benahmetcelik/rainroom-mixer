@@ -19,11 +19,7 @@ app ships. CC0 needs no attribution; the credits are kept here anyway.
 | assets/audio/train_cabin.wav | Freesound #525058 "Riding Train interior recording" by gecop: https://freesound.org/s/525058/ (HQ preview, cut to a 40 s seamless loop by `tools/make_loops.py`) | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) |
 | assets/audio/waves_shore.wav | Freesound #531015 "Ocean Waves.wav" by Noted451: https://freesound.org/s/531015/ (HQ preview, cut to a 40 s seamless loop by `tools/make_loops.py`) | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) |
 | assets/audio/fire_hearth.wav | Freesound #484338 "Fireplace crackling wood little flame.wav" by BonnyOrbit: https://freesound.org/s/484338/ (HQ preview, cut to a 40 s seamless loop by `tools/make_loops.py`) | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) |
-| Room card art | Drawn at runtime by `lib/features/room_art.dart` (CustomPainter), one distinct drawing per room | Own work |
-| Icons | Flutter Material icons | Apache-2.0 |
-| Fonts | Flutter default (Roboto) | Apache-2.0 |
-| Assets/Art/Icon.png, Store/graphics/*, mipmap launcher icons | Drawn by `tools/art/make_icon.py` (PIL) and composed with PIL | Own work |
-| Store screenshots en/tr | Captured from the release build on the QA emulator (no watermark) | Own work |
+| Store screenshots en/tr | Captured from the app on the QA emulator (no watermark); UI is Material 3, no code-drawn art | Own work |
 
 ## Design (redesign 2026-12-06)
 
