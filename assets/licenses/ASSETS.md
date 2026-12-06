@@ -24,3 +24,13 @@ app ships. CC0 needs no attribution; the credits are kept here anyway.
 | Fonts | Flutter default (Roboto) | Apache-2.0 |
 | Assets/Art/Icon.png, Store/graphics/*, mipmap launcher icons | Drawn by `tools/art/make_icon.py` (PIL) and composed with PIL | Own work |
 | Store screenshots en/tr | Captured from the release build on the QA emulator (no watermark) | Own work |
+
+## Design (redesign 2026-12-06)
+
+| Asset | Source | License |
+|---|---|---|
+| assets/fonts/Manrope-*.ttf | Manrope by Mikhail Sharanda, via `design-packs/fonts/manrope` | SIL OFL 1.1 (assets/fonts/OFL-Manrope.txt, shown in the licenses page) |
+| assets/fonts/NotoSansArabic-*.ttf | Noto Sans Arabic (Google), via `design-packs/fonts/notosansarabic` | SIL OFL 1.1 (assets/fonts/OFL-NotoSansArabic.txt) |
+| assets/illustrations/empty_mixes_{dark,light}.png | Open Doodles "laying" by Pablo Stanley, https://www.opendoodles.com/ , recoloured by `tools/art/recolor_doodle.py` | CC0 1.0 |
+| App icon (Assets/Art/Icon.png, launcher icons, Store/graphics) | Material Symbols Rounded glyphs `instant_mix`, `water_drop` (Google) composed by `design-packs/tools/make_icon.py` | Apache-2.0 |
+| Packages | flex_color_scheme 8 (BSD-3-Clause) | BSD-3-Clause |

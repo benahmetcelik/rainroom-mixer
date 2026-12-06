@@ -12,7 +12,7 @@ Build a calm sound room, set a timer, and drift off. Rainroom Mixer layers gentl
 • Mix your own: a slider for every layer, a mute switch and a master volume
 • Sleep timer: 15 to 90 minutes, any custom length up to 8 hours, or until you stop, with a smooth fade-out you can set from 10 to 120 seconds
 • Share codes: send your mix as a short code, paste a friend's code to get the same mix. Works offline, no account
-• Organic drift: layers wander slightly so the mix never sounds like a loop
+• Slow volume changes: layers wander slightly so the mix never sounds like a loop
 • Keeps playing with the screen locked: a quiet notification shows the room and minutes left, with Pause and Stop
 • Pauses for calls and alarms, and when headphones are unplugged
 • Tonight card: your last room and timer, one tap away

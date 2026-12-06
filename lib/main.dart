@@ -1,12 +1,15 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_state.dart';
 import 'audio/just_audio_player.dart';
 import 'domain/models.dart';
 import 'platform/system_ports.dart';
-import 'features/rooms_screen.dart';
+import 'features/home_shell.dart';
+import 'theme/app_theme.dart';
 import 'strings.dart';
 
 const appCoreConfig = AppCoreConfig(
@@ -26,6 +29,7 @@ const appCoreConfig = AppCoreConfig(
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses();
   final core = await AppCore.boot(appCoreConfig);
   final catalog = await Catalog.load();
   final focus = SystemAudioFocus();
@@ -40,13 +44,16 @@ Future<void> main() async {
   runApp(RainroomApp(state: state));
 }
 
-ThemeData buildTheme() => ThemeData(
-      brightness: Brightness.dark,
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF5A7BA8), brightness: Brightness.dark, surface: const Color(0xFF10151F)),
-      scaffoldBackgroundColor: const Color(0xFF0C111A),
-      useMaterial3: true,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-    );
+/// Dark rain-slate theme (bedtime default); kept as a function for tests.
+ThemeData buildTheme() => AppTheme.dark();
+
+void registerFontLicenses() {
+  LicenseRegistry.addLicense(() async* {
+    for (final f in const ['Manrope', 'NotoSansArabic']) {
+      yield LicenseEntryWithLineBreaks([f], await rootBundle.loadString('assets/fonts/OFL-$f.txt'));
+    }
+  });
+}
 
 class RainroomApp extends StatelessWidget {
   const RainroomApp({super.key, required this.state});
@@ -55,15 +62,17 @@ class RainroomApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: state.core.l10n,
+      animation: Listenable.merge([state.core.l10n, state.themeModeNotifier]),
       builder: (context, _) => MaterialApp(
         title: 'Rainroom Mixer',
         debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: state.themeMode,
         locale: state.core.l10n.locale,
         supportedLocales: const [Locale('en'), Locale('tr')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: RoomsScreen(state: state),
+        home: HomeShell(state: state),
       ),
     );
   }

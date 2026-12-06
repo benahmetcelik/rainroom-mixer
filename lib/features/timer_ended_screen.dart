@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../theme/app_theme.dart';
 import 'mixer_screen.dart';
 
 /// Natural pause: the only automatic interstitial placement (capped by app-core AdPolicy).
@@ -42,44 +43,53 @@ class _TimerEndedScreenState extends State<TimerEndedScreen> with WidgetsBinding
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.nights_stay, size: 72),
-              const SizedBox(height: 16),
-              Text(t(s, 'timer_ended_title'), style: Theme.of(context).textTheme.headlineMedium),
-              Text(t(s, 'timer_ended_sub', {'m': '${widget.minutes}'})),
-              const SizedBox(height: 32),
-              FilledButton(
-                key: const Key('btn_replay'),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                onPressed: () async {
-                  final nav = Navigator.of(context);
-                  await s.playMix(s.engine.mix, room: s.engine.roomKey);
-                  await s.startTimer(widget.minutes);
-                  nav.pushReplacement(MaterialPageRoute(builder: (_) => MixerScreen(state: s)));
-                },
-                child: Text(t(s, 'timer_ended_replay')),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                key: const Key('btn_keep15'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                onPressed: () async {
-                  final nav = Navigator.of(context);
-                  await s.playMix(s.engine.mix, room: s.engine.roomKey);
-                  s.timer.start(15);
-                  nav.pushReplacement(MaterialPageRoute(builder: (_) => MixerScreen(state: s)));
-                },
-                child: Text(t(s, 'timer_ended_keep_15')),
-              ),
-              const SizedBox(height: 8),
-              TextButton(key: const Key('btn_home'), onPressed: () => Navigator.of(context).pop(), child: Text(t(s, 'home'))),
-            ]),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.all(Gap.xl),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Spacer(flex: 2),
+            Icon(Icons.bedtime_rounded, size: 64, color: cs.primary),
+            const SizedBox(height: Gap.xl),
+            Text(t(s, 'timer_ended_title'), textAlign: TextAlign.center, style: tt.headlineMedium),
+            const SizedBox(height: Gap.sm),
+            Text(t(s, 'timer_ended_sub', {'m': '${widget.minutes}'}),
+                textAlign: TextAlign.center, style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
+            const Spacer(flex: 3),
+            FilledButton.icon(
+              key: const Key('btn_replay'),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+              icon: const Icon(Icons.replay_rounded),
+              onPressed: () async {
+                final nav = Navigator.of(context);
+                await s.playMix(s.engine.mix, room: s.engine.roomKey);
+                await s.startTimer(widget.minutes);
+                nav.pushReplacement(MaterialPageRoute(builder: (_) => MixerScreen(state: s)));
+              },
+              label: Text(t(s, 'timer_ended_replay')),
+            ),
+            const SizedBox(height: Gap.sm),
+            OutlinedButton(
+              key: const Key('btn_keep15'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              onPressed: () async {
+                final nav = Navigator.of(context);
+                await s.playMix(s.engine.mix, room: s.engine.roomKey);
+                s.timer.start(15);
+                nav.pushReplacement(MaterialPageRoute(builder: (_) => MixerScreen(state: s)));
+              },
+              child: Text(t(s, 'timer_ended_keep_15')),
+            ),
+            const SizedBox(height: Gap.sm),
+            TextButton(
+              key: const Key('btn_home'),
+              style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(t(s, 'home')),
+            ),
+          ]),
         ),
       ),
     );

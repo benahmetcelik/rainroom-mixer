@@ -272,6 +272,8 @@ void main() {
     await t.pumpWidget(MaterialApp(key: UniqueKey(), theme: buildTheme(), home: PresetsScreen(state: s)));
     await t.pumpAndSettle();
     expect(saved, true);
+    await t.tap(find.byKey(const Key('mix_menu_0')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('rename_0')));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('rename_field')), 'Attic nap');

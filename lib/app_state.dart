@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/widgets.dart';
 
 import 'audio/mix_engine.dart';
@@ -64,6 +65,17 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   bool dimScreen = false;
 
   void refresh() => notifyListeners();
+
+  /// Appearance: dark by default (the app is used at bedtime); light and system on request.
+  late final ValueNotifier<ThemeMode> themeModeNotifier =
+      ValueNotifier(_themeFrom(core.storage.getString('rr.theme') ?? 'dark'));
+  ThemeMode get themeMode => themeModeNotifier.value;
+  static ThemeMode _themeFrom(String v) => switch (v) { 'light' => ThemeMode.light, 'system' => ThemeMode.system, _ => ThemeMode.dark };
+  Future<void> setThemeMode(ThemeMode m) async {
+    themeModeNotifier.value = m;
+    await core.storage.setString('rr.theme', m.name);
+    notifyListeners();
+  }
 
   /// "Buy me a tea" purchases (cosmetic thanks badge only, no gameplay effect).
   int get tipCount => core.storage.getInt('rr.tips');

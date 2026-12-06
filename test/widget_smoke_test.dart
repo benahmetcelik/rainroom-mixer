@@ -2,9 +2,12 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rainroom_mixer/app_state.dart';
+import 'package:rainroom_mixer/features/home_shell.dart';
+import 'package:rainroom_mixer/features/presets_screen.dart';
 import 'package:rainroom_mixer/features/rooms_screen.dart';
 import 'package:rainroom_mixer/features/settings_screen.dart';
 import 'package:rainroom_mixer/main.dart';
+import 'package:rainroom_mixer/theme/app_theme.dart';
 
 import 'helpers.dart';
 
@@ -22,7 +25,7 @@ void main() {
     var clock = DateTime(2026, 12, 5, 23);
     final s = await makeState(() => clock);
     await t.binding.setSurfaceSize(const Size(420, 900));
-    await t.pumpWidget(MaterialApp(theme: buildTheme(), home: RoomsScreen(state: s)));
+    await t.pumpWidget(MaterialApp(theme: buildTheme(), home: HomeShell(state: s)));
     expect(find.byKey(const Key('room_tin_roof')), findsOneWidget);
     await t.tap(find.byKey(const Key('room_tin_roof')));
     await t.pump();
@@ -97,12 +100,55 @@ void main() {
     }
     await t.pumpWidget(MaterialApp(theme: buildTheme(), home: AppSettingsScreen(state: s)));
     await t.pumpAndSettle();
-    // No store in tests: price labels show the loading fallback instead of an empty button.
-    expect(find.byKey(const Key('price_pro')), findsOneWidget);
-    expect(find.byKey(const Key('price_remove_ads')), findsOneWidget);
+    // No store in tests: no placeholder price text while the store price is unknown.
+    expect(find.byKey(const Key('price_pro')), findsNothing);
+    expect(find.byKey(const Key('price_remove_ads')), findsNothing);
+    expect(find.text('…'), findsNothing);
     expect(find.text(t2(s, 'pro_summary')), findsOneWidget);
     await t.scrollUntilVisible(find.byKey(const Key('tile_tip')), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text(t2(s, 'tip_tea')), findsOneWidget);
     await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('design: bottom navigation, empty mixes state, theme switch, light and dark build at 1.3x text', (t) async {
+    FakePlayer.all.clear();
+    final s = await makeState(DateTime.now);
+    await t.binding.setSurfaceSize(const Size(400, 860));
+    await t.pumpWidget(RainroomApp(state: s));
+    await t.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+    await t.tap(find.byKey(const Key('btn_mixes')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('mixes_empty')), findsOneWidget);
+    await t.tap(find.byKey(const Key('btn_settings')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('tile_theme')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('theme_light')));
+    await t.pumpAndSettle();
+    expect(s.themeMode, ThemeMode.light);
+    expect(Theme.of(t.element(find.byType(NavigationBar))).brightness, Brightness.light);
+    // Large system text must not overflow the room grid or the mixer.
+    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+      await s.setThemeMode(mode);
+      await t.pumpWidget(MaterialApp(
+        key: UniqueKey(),
+        theme: mode == ThemeMode.light ? AppTheme.light() : AppTheme.dark(),
+        builder: (c, child) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: const TextScaler.linear(1.3)), child: child!),
+        home: HomeShell(state: s),
+      ));
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      await t.tap(find.byKey(const Key('room_tin_roof')));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 500));
+      expect(find.byKey(const Key('btn_timer')), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await s.engine.stop();
+    }
+    await t.pumpWidget(MaterialApp(theme: buildTheme(), home: PresetsScreen(state: s)));
+    await t.pumpAndSettle();
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 1));
   });
 }

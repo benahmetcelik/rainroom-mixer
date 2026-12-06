@@ -12,7 +12,7 @@ Sakin bir ses odası kur, zamanlayıcıyı ayarla ve uykuya dal. Rainroom Mixer 
 • Kendi miksin: her katman için kaydırıcı, sessize alma düğmesi ve ana ses
 • Uyku zamanlayıcısı: 15-90 dakika, 8 saate kadar özel süre ya da sen durdurana kadar, 10-120 saniyelik yumuşak kısılma
 • Paylaşım kodları: miksini kısa bir kod olarak gönder, arkadaşının kodunu yapıştırıp aynı miksi dinle. İnternetsiz çalışır, hesap yok
-• Doğal dalgalanma: katmanlar hafifçe değişir, miks hiç döngü gibi duyulmaz
+• Yavaş ses değişimi: katmanlar hafifçe değişir, miks hiç döngü gibi duyulmaz
 • Ekran kilitliyken çalmaya devam eder: sessiz bir bildirim odayı ve kalan dakikayı gösterir, Duraklat ve Durdur düğmeleriyle
 • Arama ve alarmlarda, kulaklık çıkarıldığında duraklar
 • Bu gece kartı: son odan ve zamanlayıcın tek dokunuşta

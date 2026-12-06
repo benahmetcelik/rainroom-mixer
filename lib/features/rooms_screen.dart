@@ -1,60 +1,31 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../domain/models.dart';
+import '../theme/app_theme.dart';
 import 'mixer_screen.dart';
-import 'presets_screen.dart';
-import 'room_art.dart';
-import 'settings_screen.dart';
-import 'timer_ended_screen.dart';
+import 'settings_screen.dart' show buyPro, restorePurchases;
 
-class RoomsScreen extends StatefulWidget {
+/// Rooms: ready-made sound scenes. "Tonight" card on top, then a two-column grid of rooms.
+class RoomsScreen extends StatelessWidget {
   const RoomsScreen({super.key, required this.state});
   final AppState state;
 
-  @override
-  State<RoomsScreen> createState() => _RoomsScreenState();
-}
+  AppState get s => state;
 
-class _RoomsScreenState extends State<RoomsScreen> {
-  AppState get s => widget.state;
-  StreamSubscription<void>? _endedSub;
-
-  @override
-  void initState() {
-    super.initState();
-    _endedSub = s.engine.onTimerEnded.listen((_) => _onEnded());
-  }
-
-  @override
-  void dispose() {
-    _endedSub?.cancel();
-    super.dispose();
-  }
-
-  Future<void> _playTonight() async {
+  Future<void> _playTonight(BuildContext context) async {
     await s.playTonight();
-    if (!mounted) return;
+    if (!context.mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => MixerScreen(state: s)));
   }
 
-  Future<void> _onEnded() async {
-    final minutes = s.timer.totalMinutes;
-    await s.engine.stop();
-    await s.logSession(minutes);
-    if (!mounted) return;
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => TimerEndedScreen(state: s, minutes: minutes)));
-  }
-
-  Future<void> _open(Room r) async {
+  Future<void> _open(BuildContext context, Room r) async {
     if (r.pro && !s.isPro) {
-      await showModalBottomSheet<void>(context: context, builder: (_) => ProSheet(state: s));
+      await showProSheet(context, s);
       if (!s.isPro) return;
     }
     await s.playRoom(r);
-    if (!mounted) return;
+    if (!context.mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => MixerScreen(state: s)));
     // Natural break: back to Rooms after a long session.
     if (s.engine.sessionLength.inMinutes >= 10) {
@@ -70,80 +41,28 @@ class _RoomsScreenState extends State<RoomsScreen> {
       builder: (context, _) {
         final rooms = s.catalog.rooms;
         return Scaffold(
-          appBar: AppBar(
-            title: Text(t(s, 'rooms_title')),
-            actions: [
-              IconButton(
-                key: const Key('btn_mixes'),
-                icon: const Icon(Icons.library_music_outlined),
-                tooltip: t(s, 'presets_title'),
-                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PresetsScreen(state: s))),
-              ),
-              IconButton(
-                key: const Key('btn_settings'),
-                icon: const Icon(Icons.settings_outlined),
-                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AppSettingsScreen(state: s))),
-              ),
-            ],
-          ),
-          body: ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-            itemCount: rooms.length + 1,
-            itemBuilder: (_, idx) {
-              if (idx == 0) return _TonightCard(state: s, onTap: _playTonight);
-              final r = rooms[idx - 1];
-              final locked = r.pro && !s.isPro;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: InkWell(
-                  key: Key('room_${r.key}'),
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () => _open(r),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: SizedBox(
-                      height: 112,
-                      child: Stack(fit: StackFit.expand, children: [
-                        CustomPaint(painter: RoomArt(r.id, r.key)),
-                        // Bottom scrim keeps the room title readable over any art (long Turkish names too).
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Color(0x00000000), Color(0x00000000), Color(0xB3000000)],
-                              stops: [0, 0.35, 1],
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(children: [
-                            Expanded(
-                              child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(
-                                  t(s, r.l10nKey),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                    shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 6)],
-                                  ),
-                                ),
-                                if (s.lastRoom == r.key) Text(t(s, 'last_used'), style: Theme.of(context).textTheme.bodySmall),
-                              ]),
-                            ),
-                            if (r.pro) _ProBadge(key: Key('pro_badge_${r.key}'), locked: locked, label: t(s, 'pro_badge')),
-                            if (!locked) const Icon(Icons.play_circle_outline, size: 32),
-                          ]),
-                        ),
-                      ]),
-                    ),
-                  ),
+          body: CustomScrollView(slivers: [
+            SliverAppBar.large(title: Text(t(s, 'rooms_title'))),
+            SliverPadding(
+              padding: const EdgeInsetsDirectional.fromSTEB(Gap.lg, 0, Gap.lg, Gap.md),
+              sliver: SliverToBoxAdapter(child: _TonightCard(state: s, onPlay: () => _playTonight(context))),
+            ),
+            SliverPadding(
+              padding: const EdgeInsetsDirectional.fromSTEB(Gap.lg, 0, Gap.lg, Gap.xl),
+              sliver: SliverGrid(
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 240,
+                  mainAxisExtent: 132,
+                  crossAxisSpacing: Gap.md,
+                  mainAxisSpacing: Gap.md,
                 ),
-              );
-            },
-          ),
-          bottomNavigationBar: s.engine.playing ? _MiniPlayer(state: s) : null,
+                delegate: SliverChildBuilderDelegate(
+                  childCount: rooms.length,
+                  (_, i) => _RoomCard(state: s, room: rooms[i], onTap: () => _open(context, rooms[i])),
+                ),
+              ),
+            ),
+          ]),
         );
       },
     );
@@ -152,124 +71,193 @@ class _RoomsScreenState extends State<RoomsScreen> {
 
 /// "Tonight" suggestion: last room (or a free room for the time of day) with the last timer length.
 class _TonightCard extends StatelessWidget {
-  const _TonightCard({required this.state, required this.onTap});
+  const _TonightCard({required this.state, required this.onPlay});
   final AppState state;
-  final VoidCallback onTap;
+  final VoidCallback onPlay;
+
   @override
   Widget build(BuildContext context) {
     final s = state;
     final r = s.tonightRoom();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Card(
-        color: const Color(0xFF1B2433),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: ListTile(
-          key: const Key('tonight_card'),
-          minVerticalPadding: 14,
-          leading: const Icon(Icons.bedtime_outlined, size: 32, color: Color(0xFFE7B75F)),
-          title: Text(t(s, 'tonight_title'), style: Theme.of(context).textTheme.titleMedium),
-          subtitle: Text(t(s, 'tonight_sub', {'room': t(s, r.l10nKey), 'm': '${s.lastTimerMinutes}'})),
-          trailing: const Icon(Icons.play_circle_fill, size: 36),
-          onTap: onTap,
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Card.filled(
+      margin: EdgeInsets.zero,
+      color: cs.primaryContainer,
+      child: InkWell(
+        key: const Key('tonight_card'),
+        onTap: onPlay,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(Gap.lg, Gap.lg, Gap.md, Gap.lg),
+          child: Row(children: [
+            Icon(Icons.bedtime_rounded, size: 32, color: cs.onPrimaryContainer),
+            const SizedBox(width: Gap.lg),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t(s, 'tonight_title'), style: tt.titleMedium?.copyWith(color: cs.onPrimaryContainer)),
+                const SizedBox(height: Gap.xs),
+                Text(
+                  t(s, 'tonight_sub', {'room': t(s, r.l10nKey), 'm': '${s.lastTimerMinutes}'}),
+                  style: tt.bodyMedium?.copyWith(color: cs.onPrimaryContainer),
+                ),
+              ]),
+            ),
+            const SizedBox(width: Gap.sm),
+            FilledButton.icon(
+              key: const Key('tonight_play'),
+              onPressed: onPlay,
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: Text(t(s, 'play')),
+            ),
+          ]),
         ),
       ),
     );
   }
 }
 
-class _ProBadge extends StatelessWidget {
-  const _ProBadge({super.key, required this.locked, required this.label});
-  final bool locked;
-  final String label;
-  @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(right: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(color: const Color(0xFFE7B75F), borderRadius: BorderRadius.circular(12)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (locked) const Icon(Icons.lock, size: 14, color: Color(0xFF1B1408)),
-          if (locked) const SizedBox(width: 4),
-          Text(label, style: const TextStyle(color: Color(0xFF1B1408), fontWeight: FontWeight.w700, fontSize: 12)),
-        ]),
-      );
-}
-
-class _MiniPlayer extends StatelessWidget {
-  const _MiniPlayer({required this.state});
+class _RoomCard extends StatelessWidget {
+  const _RoomCard({required this.state, required this.room, required this.onTap});
   final AppState state;
+  final Room room;
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
     final s = state;
-    return Material(
-      color: const Color(0xFF1B2433),
-      child: SafeArea(
-        child: ListTile(
-          key: const Key('mini_player'),
-          leading: const Icon(Icons.graphic_eq),
-          title: Text(s.engine.roomKey != null ? t(s, 'room_${s.engine.roomKey}') : t(s, 'now_playing')),
-          subtitle: s.timer.active ? Text(t(s, 'timer_left', {'m': _fmt(s.timer.remaining)})) : null,
-          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            IconButton(
-              key: const Key('mini_pause'),
-              icon: Icon(s.engine.paused ? Icons.play_arrow_rounded : Icons.pause_rounded),
-              tooltip: t(s, s.engine.paused ? 'resume' : 'pause'),
-              onPressed: () => s.engine.paused ? s.resume() : s.engine.pause(),
+    final r = room;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final locked = r.pro && !s.isPro;
+    final last = s.lastRoom == r.key;
+    return Card.filled(
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        key: Key('room_${r.key}'),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(Gap.lg),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(roomIcon(r.key), size: 32, color: locked ? cs.onSurfaceVariant : cs.primary),
+              const Spacer(),
+              if (r.pro)
+                Badge(
+                  key: Key('pro_badge_${r.key}'),
+                  backgroundColor: cs.secondaryContainer,
+                  textColor: cs.onSecondaryContainer,
+                  padding: const EdgeInsets.symmetric(horizontal: Gap.sm),
+                  label: Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (locked) Icon(Icons.lock_rounded, size: 12, color: cs.onSecondaryContainer),
+                    if (locked) const SizedBox(width: Gap.xs),
+                    Text(t(s, 'pro_badge')),
+                  ]),
+                ),
+            ]),
+            const Spacer(),
+            Text(t(s, r.l10nKey), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleMedium),
+            const SizedBox(height: Gap.xs),
+            Text(
+              last ? t(s, 'last_used') : t(s, 'room_sounds', {'n': '${r.layers.length}'}),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tt.bodySmall?.copyWith(color: last ? cs.primary : cs.onSurfaceVariant),
             ),
-            IconButton(icon: const Icon(Icons.stop_circle_outlined), tooltip: t(s, 'stop'), onPressed: () {
-              s.timer.cancel();
-              s.engine.stop();
-            }),
           ]),
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MixerScreen(state: s))),
         ),
       ),
     );
   }
 }
+
+/// One glyph per room (Material Symbols Rounded), showing what the room sounds like.
+IconData roomIcon(String key) => switch (key) {
+      'tin_roof' => Icons.roofing_rounded,
+      'cabin_window' => Icons.window_rounded,
+      'soft_rain' => Icons.water_drop_rounded,
+      'fan_drizzle' => Icons.heat_pump_rounded,
+      'creek_camp' => Icons.forest_rounded,
+      'night_crickets' => Icons.nightlight_rounded,
+      'attic_storm' => Icons.thunderstorm_rounded,
+      'hearth_rain' => Icons.fireplace_rounded,
+      'night_train' => Icons.train_rounded,
+      'shoreline' => Icons.waves_rounded,
+      'deep_focus' => Icons.headphones_rounded,
+      'thunder_nap' => Icons.bolt_rounded,
+      _ => Icons.graphic_eq_rounded,
+    };
 
 String _fmt(Duration d) =>
     '${d.inHours > 0 ? '${d.inHours}:' : ''}${(d.inMinutes % 60).toString().padLeft(d.inHours > 0 ? 2 : 1, '0')}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
 String formatRemaining(Duration d) => _fmt(d);
 
+Future<void> showProSheet(BuildContext context, AppState s) => showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => ProSheet(state: s),
+    );
+
+/// Paywall: what Pro includes, the price and that it is a one-time purchase, restore, and the rewarded trial.
 class ProSheet extends StatelessWidget {
   const ProSheet({super.key, required this.state});
   final AppState state;
+
   @override
   Widget build(BuildContext context) {
     final s = state;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t(s, 'pro_title'), style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
-          Text('• ${t(s, 'pro_feature_layers')}\n• ${t(s, 'pro_feature_rooms')}\n• ${t(s, 'pro_feature_mixes')}'),
-          const SizedBox(height: 16),
-          FilledButton(
-            key: const Key('btn_buy_pro'),
-            onPressed: () async {
-              final nav = Navigator.of(context);
-              await buyPro(context, s);
-              nav.maybePop();
-            },
-            child: Text('${t(s, 'buy_pro')} · ${s.core.iap.priceOf(kPro) ?? '…'}'),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            key: const Key('btn_try_pro'),
-            onPressed: () async {
-              final nav = Navigator.of(context);
-              final msg = ScaffoldMessenger.of(context);
-              final ok = await s.tryProTonight();
-              msg.showSnackBar(SnackBar(content: Text(t(s, ok ? 'rewarded_unlocked' : 'rewarded_failed'))));
-              if (ok) nav.pop();
-            },
-            child: Text(t(s, 'try_pro_tonight')),
-          ),
-        ]),
-      ),
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final price = s.core.iap.priceOf(kPro);
+    Widget benefit(String k) => ListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(Icons.check_circle_rounded, color: cs.primary),
+          title: Text(t(s, k), style: tt.bodyLarge),
+        );
+    return SingleChildScrollView(
+      padding: const EdgeInsetsDirectional.fromSTEB(Gap.xl, 0, Gap.xl, Gap.xl),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(t(s, 'pro_title'), style: tt.headlineSmall),
+        const SizedBox(height: Gap.sm),
+        benefit('pro_feature_layers'),
+        benefit('pro_feature_rooms'),
+        benefit('pro_feature_mixes'),
+        const SizedBox(height: Gap.lg),
+        FilledButton(
+          key: const Key('btn_buy_pro'),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+          onPressed: () async {
+            final nav = Navigator.of(context);
+            await buyPro(context, s);
+            nav.maybePop();
+          },
+          child: Text(price == null ? t(s, 'buy_pro') : '${t(s, 'buy_pro')} · $price'),
+        ),
+        const SizedBox(height: Gap.sm),
+        Text(t(s, 'pro_once'), textAlign: TextAlign.center, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        const SizedBox(height: Gap.md),
+        OutlinedButton.icon(
+          key: const Key('btn_try_pro'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+          icon: const Icon(Icons.smart_display_rounded),
+          onPressed: () async {
+            final nav = Navigator.of(context);
+            final msg = ScaffoldMessenger.of(context);
+            final ok = await s.tryProTonight();
+            msg.showSnackBar(SnackBar(content: Text(t(s, ok ? 'rewarded_unlocked' : 'rewarded_failed'))));
+            if (ok) nav.pop();
+          },
+          label: Text(t(s, 'try_pro_tonight')),
+        ),
+        TextButton(
+          key: const Key('btn_restore'),
+          onPressed: () => restorePurchases(context, s),
+          child: Text(s.core.l10n.t('core.restore')),
+        ),
+      ]),
     );
   }
 }

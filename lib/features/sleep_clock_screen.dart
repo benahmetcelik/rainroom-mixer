@@ -38,7 +38,8 @@ class _SleepClockScreenState extends State<SleepClockScreen> {
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => Navigator.pop(context),
-        child: Center(child: Text(hm, style: const TextStyle(color: Color(0xFF3A3F4B), fontSize: 28))),
+        // OLED black with the clock in the theme's outline colour: readable in the dark, no glare.
+        child: Center(child: Text(hm, style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Theme.of(context).colorScheme.outline))),
       ),
     );
   }
